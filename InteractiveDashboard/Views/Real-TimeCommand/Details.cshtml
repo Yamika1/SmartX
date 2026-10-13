@@ -1,0 +1,64 @@
+﻿@model InteractiveDashboard.Models.StreamDevice
+
+@{
+    ViewData["Title"] = "Sensor Details";
+}
+
+<div class="details-actions">
+
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+
+        Back to Devices
+    </a>
+
+</div>
+<div class="container-fluid">
+
+    <div class="main-title">
+        <div>
+            <h2>STREAM DEVICE DETAILS</h2>
+            <p>View the information recorded for this device.</p>
+        </div>
+    </div>
+
+    <div class="sensor-details-card">
+
+        <div class="details-header">
+            <span class="material-icons-outlined">sensors</span>
+            <h3>Sensor Information</h3>
+        </div>
+
+        <div class="details-grid">
+
+            <div class="detail-item">
+                <span>Device ID</span>
+                <strong>@Model.StreamDeviceId</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Name</span>
+                <strong>@Model.Name</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Zone</span>
+                <strong>@Model.Zone</strong>
+            </div>
+
+            <div class="detail-item">
+                <span>Category</span>
+                <strong>@Model.Category</strong>
+            </div>
+
+         
+
+        </div>
+
+    </div>
+
+    
+   
+
+</div>

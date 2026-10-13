@@ -1,0 +1,165 @@
+﻿@model List<InteractiveDashboard.Models.StreamDevice>
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<form asp-controller="Real-TimeCommand" asp-action="Index" method="get">
+    <div class="col-4">
+        <input type="text" name="searchstring" class="form-control" />
+
+    </div>
+    <input type="submit" value="Filter" class="btn btn-primary"/>
+</form>
+<div class="dashboard-container">
+
+    
+    <div class="dashboard-header">
+        <h1>DASHBOARD</h1>
+
+       
+    </div>
+
+    <div class="main-cards">
+
+        <div class="dashboard-card sensors-card">
+            <div class="dashboard-card-top">
+                <h3>STREAM DEVICES</h3>
+
+               
+            </div>
+
+            <h2>@ViewBag.TotalSensors</h2>
+        </div>
+
+        <div class="dashboard-card categories-card">
+            <div class="dashboard-card-top">
+                <h3>CATEGORIES</h3>
+
+              
+            </div>
+
+            <h2>@ViewBag.TotalCategories</h2>
+        </div>
+
+        @* <div class="dashboard-card locations-card">
+            <div class="dashboard-card-top">
+                <h3>LOCATIONS</h3>
+
+              
+            </div>
+
+            <h2>@ViewBag.TotalLocations</h2>
+        </div> *@
+
+      
+
+    </div>
+
+    <div class="dashboard-charts">
+
+        <div class="dashboard-chart-card">
+
+            <h2>Sensor Categories</h2>
+
+            <div id="bar-chart"></div>
+
+        </div>
+
+  
+
+    </div>
+
+    <div class="sensor-table-card">
+
+        <div class="table-header">
+
+            <div>
+                <h2>Sensor Device</h2>
+                <p>Manage your sensor device records</p>
+            </div>
+
+            <a asp-action="Create" class="add-table-btn">
+                <span class="material-icons-outlined">add</span>
+                Add Sensor Device
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="sensor-table">
+
+                <thead>
+                    <tr>
+                        <th>Device ID</th>
+                        <th>Name</th>
+                        <th>Zone</th>
+                        <th>Category</th>
+                   
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td>@item.StreamDeviceId</td>
+                                <td>@item.Category</td>
+
+                                <td>@item.Name</td>
+
+                                <td>@item.Zone</td>
+
+                                <td>
+                                    <span class="category-badge">
+                                        @item.Category
+                                    </span>
+                                </td>
+
+
+                                <td>
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.Id"
+                                       class="action-btn details-btn">
+                                        Details
+                                    </a>
+
+                                  
+
+                                    <a asp-action="Upload"
+                                       asp-route-id="@item.Id"
+                                       class="action-btn upload-btn">
+                                        Upload
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="empty-table">
+                                No devices have been added yet.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    
+</div>
+   
+}

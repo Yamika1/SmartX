@@ -52,7 +52,7 @@ namespace WebApi_ProgPartone.Controllers
             return Ok(addSensorEntity);
         }
 
-       
+
 
         [HttpDelete]
         [Route("{id:int}")]
@@ -212,7 +212,7 @@ namespace WebApi_ProgPartone.Controllers
         }
 
 
-         [HttpGet("telemetry")]
+        [HttpGet("telemetry")]
         public IActionResult GetTelemetry()
         {
             double[,] rawTelemetryBatches =
@@ -229,7 +229,7 @@ namespace WebApi_ProgPartone.Controllers
         }
 
 
-      
+
         [HttpGet("generic-telemetry")]
         public IActionResult GetGenericTelemetry()
         {

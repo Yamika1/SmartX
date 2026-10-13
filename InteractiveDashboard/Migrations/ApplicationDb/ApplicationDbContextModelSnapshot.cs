@@ -85,6 +85,54 @@ namespace InteractiveDashboard.Migrations.ApplicationDb
                     b.ToTable("SensorPayloadFiles");
                 });
 
+            modelBuilder.Entity("InteractiveDashboard.Models.SensorReading", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Device")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Reading")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("sensorReadings");
+                });
+
+            modelBuilder.Entity("InteractiveDashboard.Models.StreamDevice", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("StreamDeviceId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Zone")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StreamDevices");
+                });
+
             modelBuilder.Entity("InteractiveDashboard.Models.SensorPayloadFile", b =>
                 {
                     b.HasOne("InteractiveDashboard.Models.SensorPayload", "SensorPayload")
