@@ -131,6 +131,7 @@ namespace InteractiveDashboard.Controllers
           
             return View(streamDevice);
         }
+
     }
 
 }
