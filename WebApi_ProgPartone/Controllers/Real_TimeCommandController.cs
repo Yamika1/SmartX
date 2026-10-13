@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Runtime.InteropServices.Marshalling;
 using WebApi_ProgPartone.Data;
 using WebApi_ProgPartone.Models;
 using WebApi_ProgPartone.Models.Entities;
@@ -87,9 +88,9 @@ namespace WebApi_ProgPartone.Controllers
 
 
         [HttpPost]
-        public IActionResult SensorReadingAdd(AddSensorReadingDTO addSensorReading)
+        public IActionResult SensorReadingAdd(AddStreamDeviceDTO addSensorReading)
         {
-            var addReadingentity = new SensorReading()
+            var addReadingentity = new StreamDevice()
             {
                 Device = addSensorReading.Device,
                 Reading = addSensorReading.Reading

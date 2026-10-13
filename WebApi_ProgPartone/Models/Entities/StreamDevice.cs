@@ -19,6 +19,9 @@ namespace WebApi_ProgPartone.Models.Entities
 
         [Required]
         public string Category { get; set; }
-
+        [Required]
+        public string Device { get; set; }
+        [Required]
+        public int Reading { get; set; }
     }
 }
