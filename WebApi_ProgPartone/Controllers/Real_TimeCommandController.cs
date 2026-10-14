@@ -85,7 +85,7 @@ namespace WebApi_ProgPartone.Controllers
             return Ok();
         }
         [HttpPost("reading")]
-        public IActionResult SensorReadingAdd(AddSensorReadingDTO addSensorReading)
+        public IActionResult SensorReadingAdd(AddSensorReadingDto addSensorReading)
         {
             var readingEntity = new SensorReading
             {
