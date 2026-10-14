@@ -84,23 +84,21 @@ namespace WebApi_ProgPartone.Controllers
             dbContext.SaveChanges();
             return Ok();
         }
-
-
-
-        [HttpPost]
-        public IActionResult SensorReadingAdd(AddStreamDeviceDTO addSensorReading)
+        [HttpPost("reading")]
+        public IActionResult SensorReadingAdd(AddSensorReadingDTO addSensorReading)
         {
-            var addReadingentity = new StreamDevice()
+            var readingEntity = new SensorReading
             {
                 Device = addSensorReading.Device,
-                Reading = addSensorReading.Reading
+                Reading = addSensorReading.Reading,
+                Timestamp = DateTime.UtcNow
             };
 
-            dbContext.Add(addReadingentity);
+            dbContext.sensorReadings.Add(readingEntity);
             dbContext.SaveChanges();
-            return Ok(addReadingentity);
-        }
 
+            return Ok(readingEntity);
+        }
 
     }
 }

@@ -12,11 +12,6 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("WebApi_ProgPartoneContext")));
 
-//builder.Services.AddHttpClient("SensorApi", client =>
-//{
-//    client.BaseAddress = new Uri("https://localhost:7101/api/");
-//});
-
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();

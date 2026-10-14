@@ -12,13 +12,14 @@ namespace WebApi_ProgPartone.Data
         }
         public DbSet<SensorPayload> SensorPayloads { get; set; }
         public DbSet<StreamDevice> StreamDevices { get; set; }
-
+        public DbSet<SensorReading> sensorReadings { get; set; }
         public DbSet<SensorPayloadFile> SensorPayloadFile { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<SensorPayload>().ToTable("SensorPayload");
             modelBuilder.Entity<StreamDevice>().ToTable("StreamDevice");
+            modelBuilder.Entity<SensorReading>().ToTable("SensorReading");
         }
 
     }
