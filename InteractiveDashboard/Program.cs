@@ -18,6 +18,20 @@ builder.Services.AddHttpClient("SensorApi", client =>
         throw new InvalidOperationException(
             "ApiSettings:BaseUrl is not configured.");
     }
+    
+    builder.Services.AddHttpClient("Real-TimeCommandApi", client =>
+    {
+        var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"];
+
+        if (string.IsNullOrWhiteSpace(apiBaseUrl))
+        {
+            throw new InvalidOperationException(
+                "ApiSettings:BaseUrl is not configured.");
+        }
+
+        client.BaseAddress = new Uri(apiBaseUrl);
+    });
+
 
     client.BaseAddress = new Uri(apiBaseUrl);
 });

@@ -1,104 +1,163 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using System.Runtime.InteropServices.Marshalling;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using WebApi_ProgPartone.Data;
 using WebApi_ProgPartone.Models;
 using WebApi_ProgPartone.Models.Entities;
 
 namespace WebApi_ProgPartone.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/RealTimeCommand")]
     [ApiController]
-    public class Real_TimeCommandController : ControllerBase
+    public class RealTimeCommandController : ControllerBase
     {
-        private readonly ApplicationDbContext dbContext;
+        private readonly ApplicationDbContext _dbContext;
 
-        public Real_TimeCommandController(ApplicationDbContext dbContext)
+        public RealTimeCommandController(ApplicationDbContext dbContext)
         {
-            this.dbContext = dbContext;
+            _dbContext = dbContext;
         }
 
         [HttpGet]
-        public IActionResult GetAllDevices()
+        public async Task<IActionResult> GetAllDevices()
         {
-            return Ok(dbContext.StreamDevices.ToList());
+            var devices = await _dbContext.StreamDevices.ToListAsync();
+            return Ok(devices);
         }
 
-        [HttpGet]
-        [Route("{id:int}")]
-        public IActionResult GetDeviceById(int id)
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetDeviceById(string id)
         {
-            var streamDevice = dbContext.StreamDevices.Find(id);
+            var device = await _dbContext.StreamDevices
+                .FirstOrDefaultAsync(d => d.Id == id);
 
-            if (streamDevice is null)
+            if (device == null)
+            {
                 return NotFound();
+            }
 
-            return Ok(streamDevice);
+            return Ok(device);
         }
 
         [HttpPost]
-        public IActionResult AddSensor(AddStreamDeviceDTO addstreamDevice)
+        public async Task<IActionResult> AddSensor(
+            [FromBody] AddStreamDeviceDTO addStreamDevice)
         {
-            var addDeviceEntity = new StreamDevice()
+            if (!ModelState.IsValid)
             {
-                StreamDeviceId =  addstreamDevice.StreamDeviceId,
-                Name = addstreamDevice.Name,
-                Zone = addstreamDevice.Zone,
-                Category = addstreamDevice.Category
+                return ValidationProblem(ModelState);
+            }
+
+            var device = new StreamDevice
+            {
+                Id = Guid.NewGuid().ToString(),
+                StreamDeviceId = addStreamDevice.StreamDeviceId,
+                Name = addStreamDevice.Name,
+                Zone = addStreamDevice.Zone,
+                Category = addStreamDevice.Category,
+                Device = addStreamDevice.Device,
+                Reading = addStreamDevice.Reading
             };
 
-            dbContext.Add(addDeviceEntity);
-            dbContext.SaveChanges();
-            return Ok(addDeviceEntity);
+            _dbContext.StreamDevices.Add(device);
+            await _dbContext.SaveChangesAsync();
+
+            return CreatedAtAction(
+                nameof(GetDeviceById),
+                new { id = device.Id },
+                device);
         }
 
-        [HttpPut]
-        [Route("{id:int}")]
-        public IActionResult UpdateDevice(int id, UpdateStreamDeviceDTO updateDeviceDto)
+        [HttpPost("device-data")]
+        public async Task<IActionResult> AddDeviceData(
+          [FromBody] AddSensorReadingDto addSensorReading)
         {
-            var streamDevice = dbContext.StreamDevices.Find(id);
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
 
-            if (streamDevice is null)
-                return NotFound();
+            var device = new StreamDevice
+            {
+               Device = addSensorReading.Device,
+                Reading = addSensorReading.Reading
+            };
 
-            streamDevice.StreamDeviceId = updateDeviceDto.StreamDeviceId;
-            streamDevice.Name = updateDeviceDto.Name;
-            streamDevice.Zone = updateDeviceDto.Zone;
-            streamDevice.Category = updateDeviceDto.Category;
+            _dbContext.StreamDevices.Add(device);
+            await _dbContext.SaveChangesAsync();
 
-            dbContext.SaveChanges();
-            return Ok(streamDevice);
+            return CreatedAtAction(
+                nameof(GetDeviceById),
+                new { id = device.Id },
+                device);
         }
 
-
-        [HttpDelete]
-        [Route("{id:int}")]
-        public IActionResult DeleteDevice(int id)
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateDevice(
+            string id,
+            [FromBody] UpdateStreamDeviceDTO updateDeviceDto)
         {
-            var streamDevice = dbContext.StreamDevices.Find(id);
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
 
-            if (streamDevice is null)
+            var device = await _dbContext.StreamDevices
+                .FirstOrDefaultAsync(d => d.Id == id);
+
+            if (device == null)
+            {
                 return NotFound();
+            }
 
-            dbContext.StreamDevices.Remove(streamDevice);
-            dbContext.SaveChanges();
-            return Ok();
+            device.StreamDeviceId = updateDeviceDto.StreamDeviceId;
+            device.Name = updateDeviceDto.Name;
+            device.Zone = updateDeviceDto.Zone;
+            device.Category = updateDeviceDto.Category;
+            device.Device = updateDeviceDto.Device;
+            device.Reading = updateDeviceDto.Reading;
+
+            await _dbContext.SaveChangesAsync();
+
+            return Ok(device);
         }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteDevice(string id)
+        {
+            var device = await _dbContext.StreamDevices
+                .FirstOrDefaultAsync(d => d.Id == id);
+
+            if (device == null)
+            {
+                return NotFound();
+            }
+
+            _dbContext.StreamDevices.Remove(device);
+            await _dbContext.SaveChangesAsync();
+
+            return NoContent();
+        }
+
         [HttpPost("reading")]
-        public IActionResult SensorReadingAdd(AddSensorReadingDto addSensorReading)
+        public async Task<IActionResult> SensorReadingAdd(
+            [FromBody] AddSensorReadingDto addSensorReading)
         {
-            var readingEntity = new SensorReading
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
+
+            var reading = new SensorReading
             {
                 Device = addSensorReading.Device,
                 Reading = addSensorReading.Reading,
                 Timestamp = DateTime.UtcNow
             };
 
-            dbContext.sensorReadings.Add(readingEntity);
-            dbContext.SaveChanges();
+            _dbContext.sensorReadings.Add(reading);
+            await _dbContext.SaveChangesAsync();
 
-            return Ok(readingEntity);
+            return Ok(reading);
         }
-
     }
 }

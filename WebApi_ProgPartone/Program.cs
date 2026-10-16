@@ -12,6 +12,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("WebApi_ProgPartoneContext")));
 
+
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();

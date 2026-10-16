@@ -1,0 +1,96 @@
+﻿@model InteractiveDashboard.Models.SensorReading
+
+@{
+    ViewData["Title"] = "Add Device Data";
+}
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>ADD DEVICE DATA</h1>
+        <p>Enter your device data in the table below.</p>
+    </div>
+
+    <div class="sensor-table-card">
+        <div class="table-header">
+            <div>
+                <h2>Add Device Data</h2>
+                <p>Complete the fields.</p>
+            </div>
+        </div>
+
+        <form asp-controller="RealTimeCommands"
+              asp-action="CreateData"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All"
+                 class="text-danger mb-3"></div>
+
+            <div class="table-responsive">
+                <table class="sensor-table">
+                    <thead>
+                        <tr>
+                            <th>Device</th>
+                            <th>Reading</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                         
+                            @* <td>
+                                <select asp-for="Category"
+                                        class="form-control"
+                                        required>
+                                    <option value="">Select category</option>
+                                    <option value="Temperature Sensors">Temperature Sensors</option>
+                                    <option value="Pressure Sensors">Pressure Sensors</option>
+                                    <option value="Touch Sensors">Touch Sensors</option>
+                                    <option value="Proximity and Motion Sensors">Proximity and Motion Sensors</option>
+                                </select>
+                                <span asp-validation-for="Category"
+                                      class="text-danger"></span>
+                            </td> *@
+
+                            <td>
+                                <input asp-for="Device"
+                                       class="form-control"
+                                       placeholder="Device reference"
+                                       required />
+                                <span asp-validation-for="Device"
+                                      class="text-danger"></span>
+                            </td>
+
+                            <td>
+                                <input asp-for="Reading"
+                                       type="number"
+                                       class="form-control"
+                                       placeholder="Reading"
+                                       required />
+                                <span asp-validation-for="Reading"
+                                      class="text-danger"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="details-actions">
+                <button type="submit" class="btn btn-success">
+                    Register Device Data
+                </button>
+
+                <a asp-controller="RealTimeCommands"
+                   asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

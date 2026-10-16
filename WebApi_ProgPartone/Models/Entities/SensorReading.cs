@@ -10,7 +10,7 @@ namespace WebApi_ProgPartone.Models.Entities
         public int Id { get; set; }
 
         [Required]
-        public string Device { get; set; } = string.Empty;
+        public string Device { get; set; }
         [Required]
         public int Reading { get; set; }
         [Required]
