@@ -1,6 +1,6 @@
-﻿
-using InteractiveDashboard.Models;
+﻿using InteractiveDashboard.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -136,20 +136,42 @@ namespace InteractiveDashboard.Controllers
             return View(model);
         }
 
+        private async Task LoadDeviceOptionsAsync()
+        {
+            var client = _httpClientFactory.CreateClient("Api");
+            var response = await client.GetAsync("api/RealTimeCommand");
+
+            var devices = response.IsSuccessStatusCode
+                ? await response.Content
+                    .ReadFromJsonAsync<List<StreamDevice>>(_jsonOptions)
+                    ?? new List<StreamDevice>()
+                : new List<StreamDevice>();
+
+            ViewBag.DeviceOptions = devices
+                .Where(d => !string.IsNullOrWhiteSpace(d.Device))
+                .Select(d => new SelectListItem
+                {
+                    Value = d.Device,
+                    Text = $"{d.Name} ({d.Device})"
+                })
+                .ToList();
+        }
 
         [HttpGet]
-        public IActionResult CreateData()
+        public async Task<IActionResult> CreateData()
         {
+            await LoadDeviceOptionsAsync();
             return View(new SensorReading());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateData(
-      [Bind("Device,Reading")] SensorReading model)
+            [Bind("Device,Reading")] SensorReading model)
         {
             if (!ModelState.IsValid)
             {
+                await LoadDeviceOptionsAsync();
                 return View(model);
             }
 
@@ -163,6 +185,7 @@ namespace InteractiveDashboard.Controllers
             {
                 var error = await response.Content.ReadAsStringAsync();
                 ModelState.AddModelError(string.Empty, $"Saving reading failed: {error}");
+                await LoadDeviceOptionsAsync();
                 return View(model);
             }
 

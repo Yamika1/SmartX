@@ -1,4 +1,5 @@
-﻿@model InteractiveDashboard.Models.SensorReading
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model InteractiveDashboard.Models.SensorReading
 
 @{
     ViewData["Title"] = "Add Device Data";
@@ -38,13 +39,15 @@
 
                     <tbody>
                         <tr>
+
                          
-                          
                             <td>
-                                <input asp-for="Device"
-                                       class="form-control"
-                                       placeholder="Device reference"
-                                       required />
+                                <select asp-for="Device"
+                                        asp-items="(List<SelectListItem>)ViewBag.DeviceOptions"
+                                        class="form-control"
+                                        required>
+                                    <option value="">Select a registered device</option>
+                                </select>
                                 <span asp-validation-for="Device"
                                       class="text-danger"></span>
                             </td>
