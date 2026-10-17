@@ -70,7 +70,7 @@
 
     <div class="dashboard-charts">
         <div class="dashboard-chart-card">
-            <h2>Sensor Categories</h2>
+            <h2>Device Readings</h2>
             <div id="bar-chart"></div>
         </div>
     </div>
@@ -224,3 +224,19 @@
     </div>
 
 </div>
+
+@{
+    var readingChartData = Model.Readings
+        .Select(r => new { device = r.Device, reading = r.Reading })
+        .ToList();
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <script>
+        window.readingChartData = @Html.Raw(Json.Serialize(readingChartData));
+    </script>
+
+    <script src="~/js/scripts.js" asp-append-version="true"></script>
+}

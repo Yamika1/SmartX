@@ -21,7 +21,7 @@ namespace InteractiveDashboard.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var client = _httpClientFactory.CreateClient("SensorApi"); 
+            var client = _httpClientFactory.CreateClient("Api"); 
            
             var response = await client.GetAsync("SensorPayloads"); 
            
@@ -73,7 +73,7 @@ namespace InteractiveDashboard.Controllers
                 return View(sensorpayload);
             }
 
-            var client = _httpClientFactory.CreateClient("SensorApi");
+            var client = _httpClientFactory.CreateClient("Api");
 
             var json = JsonSerializer.Serialize(sensorpayload);
 
@@ -110,7 +110,7 @@ namespace InteractiveDashboard.Controllers
                 return NotFound();
             }
 
-            var client = _httpClientFactory.CreateClient("SensorApi");
+            var client = _httpClientFactory.CreateClient("Api");
             
             var response = await client.GetAsync($"SensorPayloads/{id}"); 
             if (!response.IsSuccessStatusCode) { 
@@ -136,7 +136,7 @@ namespace InteractiveDashboard.Controllers
         [HttpGet]
         public async Task<IActionResult> Upload(int id)
         {
-            var client = _httpClientFactory.CreateClient("SensorApi"); 
+            var client = _httpClientFactory.CreateClient("Api"); 
             
             var response = await client.GetAsync($"SensorPayloads/{id}"); 
             
@@ -162,7 +162,7 @@ namespace InteractiveDashboard.Controllers
                 ModelState.AddModelError("file", "Please select a file."); 
                 return RedirectToAction(nameof(Upload), new { id });
             }
-            var client = _httpClientFactory.CreateClient("SensorApi"); 
+            var client = _httpClientFactory.CreateClient("Api"); 
 
             using var form = new MultipartFormDataContent(); 
 
@@ -217,7 +217,7 @@ namespace InteractiveDashboard.Controllers
         [HttpGet]
         public async Task<IActionResult> Add(int id1, int id2)
         {
-            var client = _httpClientFactory.CreateClient("SensorApi"); 
+            var client = _httpClientFactory.CreateClient("Api"); 
             
             var response = await client.GetAsync($"SensorPayloads/add/{id1}/{id2}"); 
             if (!response.IsSuccessStatusCode) {
@@ -235,7 +235,7 @@ namespace InteractiveDashboard.Controllers
         [HttpGet]
         public async Task<IActionResult> Subtract(int id1, int id2)
         {
-            var client = _httpClientFactory.CreateClient("SensorApi"); 
+            var client = _httpClientFactory.CreateClient("Api"); 
             
             var response = await client.GetAsync($"SensorPayloads/subtract/{id1}/{id2}");
             

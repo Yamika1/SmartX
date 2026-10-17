@@ -136,6 +136,9 @@ namespace InteractiveDashboard.Controllers
             return View(model);
         }
 
+
+        // Loads the registered devices so the Add Device Data page can show
+        // them in a dropdown (the API only accepts a registered Device value).
         private async Task LoadDeviceOptionsAsync()
         {
             var client = _httpClientFactory.CreateClient("Api");
