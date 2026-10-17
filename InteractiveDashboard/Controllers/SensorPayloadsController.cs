@@ -65,28 +65,40 @@ namespace InteractiveDashboard.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("Id,DeviceID,MAC_Address,Deployment_Location,Category,SensorValue")]
-        SensorPayload sensorpayload)
+      [Bind("Id,DeviceID,MAC_Address,Deployment_Location,Category,SensorValue")]
+    SensorPayload sensorpayload)
         {
             if (!ModelState.IsValid)
             {
                 return View(sensorpayload);
             }
 
-            var client = _httpClientFactory.CreateClient("SensorApi"); 
-          
-            var json = JsonSerializer.Serialize(sensorpayload); 
-          
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
-          
-            var response = await client.PostAsync("SensorPayloads", content); if (!response.IsSuccessStatusCode) { 
-              
-                ModelState.AddModelError("", "Unable to add the sensor through the API.");
-              
-                return View(sensorpayload); 
-           
+            var client = _httpClientFactory.CreateClient("SensorApi");
+
+            var json = JsonSerializer.Serialize(sensorpayload);
+
+            var content = new StringContent(
+                json,
+                Encoding.UTF8,
+                "application/json");
+
+            var response = await client.PostAsync(
+                "SensorPayloads",
+                content);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var apiError = await response.Content.ReadAsStringAsync();
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    $"API error ({(int)response.StatusCode}): {apiError}");
+
+                return View(sensorpayload);
             }
-          
+
+            TempData["SuccessMessage"] = "Sensor added successfully.";
+
             return RedirectToAction(nameof(Index));
         }
 

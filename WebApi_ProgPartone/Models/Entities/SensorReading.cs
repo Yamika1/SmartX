@@ -8,9 +8,9 @@ namespace WebApi_ProgPartone.Models.Entities
     {
         [Key]
         public int Id { get; set; }
-
         [Required]
-        public string Device { get; set; }
+        public string Device { get; set; } = string.Empty;
+
         [Required]
         public int Reading { get; set; }
         [Required]

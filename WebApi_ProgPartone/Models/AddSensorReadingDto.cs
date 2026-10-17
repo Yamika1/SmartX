@@ -5,7 +5,7 @@ namespace WebApi_ProgPartone.Models
     public class AddSensorReadingDto
     {
         [Required]
-        public string Device { get; set; } 
+        public string Device { get; set; } = string.Empty;
 
         [Required]
         public int Reading { get; set; }

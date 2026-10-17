@@ -4,7 +4,7 @@
     {
         public int Id { get; set; }
 
-        public string? DeviceID { get; set; }
+        public int DeviceID { get; set; }
 
         public string? MAC_Address { get; set; }
 

@@ -45,8 +45,8 @@
                             <td>
                                 <input asp-for="StreamDeviceId"
                                        class="form-control"
-                                       placeholder="Device ID"
-                                       required />
+                                       placeholder="Device ID" />
+
                                 <span asp-validation-for="StreamDeviceId"
                                       class="text-danger"></span>
                             </td>
@@ -54,8 +54,8 @@
                             <td>
                                 <input asp-for="Name"
                                        class="form-control"
-                                       placeholder="Device name"
-                                       required />
+                                       placeholder="Device name" />
+
                                 <span asp-validation-for="Name"
                                       class="text-danger"></span>
                             </td>
@@ -63,22 +63,30 @@
                             <td>
                                 <input asp-for="Zone"
                                        class="form-control"
-                                       placeholder="Zone"
-                                       required />
+                                       placeholder="Zone" />
+
                                 <span asp-validation-for="Zone"
                                       class="text-danger"></span>
                             </td>
 
                             <td>
                                 <select asp-for="Category"
-                                        class="form-control"
-                                        required>
+                                        class="form-control">
                                     <option value="">Select category</option>
-                                    <option value="Temperature Sensors">Temperature Sensors</option>
-                                    <option value="Pressure Sensors">Pressure Sensors</option>
-                                    <option value="Touch Sensors">Touch Sensors</option>
-                                    <option value="Proximity and Motion Sensors">Proximity and Motion Sensors</option>
+                                    <option value="Temperature Sensors">
+                                        Temperature Sensors
+                                    </option>
+                                    <option value="Pressure Sensors">
+                                        Pressure Sensors
+                                    </option>
+                                    <option value="Touch Sensors">
+                                        Touch Sensors
+                                    </option>
+                                    <option value="Proximity and Motion Sensors">
+                                        Proximity and Motion Sensors
+                                    </option>
                                 </select>
+
                                 <span asp-validation-for="Category"
                                       class="text-danger"></span>
                             </td>
@@ -86,8 +94,8 @@
                             <td>
                                 <input asp-for="Device"
                                        class="form-control"
-                                       placeholder="Device reference"
-                                       required />
+                                       placeholder="Device reference" />
+
                                 <span asp-validation-for="Device"
                                       class="text-danger"></span>
                             </td>
@@ -96,8 +104,8 @@
                                 <input asp-for="Reading"
                                        type="number"
                                        class="form-control"
-                                       placeholder="Reading"
-                                       required />
+                                       placeholder="Reading" />
+
                                 <span asp-validation-for="Reading"
                                       class="text-danger"></span>
                             </td>

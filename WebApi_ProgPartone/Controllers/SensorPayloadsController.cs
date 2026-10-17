@@ -37,22 +37,29 @@ namespace WebApi_ProgPartone.Controllers
         }
 
         [HttpPost]
-        public IActionResult AddSensor(AddSensorPayloadDTO addSensorPayload)
+        public async Task<IActionResult> AddSensor(
+          [FromBody] AddSensorPayloadDTO addSensorPayload)
         {
-            var addSensorEntity = new SensorPayload()
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
+
+            var addSensorEntity = new SensorPayload
             {
                 MAC_Address = addSensorPayload.MAC_Address,
                 DeviceID = addSensorPayload.DeviceID,
                 Category = addSensorPayload.Category,
-                Deployment_Location = addSensorPayload.Deployment_Location
+                Deployment_Location = addSensorPayload.Deployment_Location,
+                SensorValue = addSensorPayload.SensorValue
             };
 
-            dbContext.Add(addSensorEntity);
-            dbContext.SaveChanges();
+            dbContext.SensorPayloads.Add(addSensorEntity);
+
+            await dbContext.SaveChangesAsync();
+
             return Ok(addSensorEntity);
         }
-
-
 
         [HttpDelete]
         [Route("{id:int}")]

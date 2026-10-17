@@ -67,31 +67,46 @@ namespace WebApi_ProgPartone.Controllers
                 device);
         }
 
+
         [HttpPost("device-data")]
         public async Task<IActionResult> AddDeviceData(
-          [FromBody] AddSensorReadingDto addSensorReading)
+            [FromBody] AddSensorReadingDto addSensorReading)
         {
             if (!ModelState.IsValid)
             {
                 return ValidationProblem(ModelState);
             }
 
-            var device = new StreamDevice
+            if (string.IsNullOrWhiteSpace(addSensorReading.Device))
             {
-               Device = addSensorReading.Device,
-                Reading = addSensorReading.Reading
-            };
+                return BadRequest("Device is required.");
+            }
 
-            _dbContext.StreamDevices.Add(device);
+            var device = await _dbContext.StreamDevices
+     .FirstOrDefaultAsync(d => d.Device == addSensorReading.Device);
+
+            if (device == null)
+            {
+                return NotFound($"Device '{addSensorReading.Device}' was not found.");
+            }
+
+
+            device.Reading = addSensorReading.Reading;
+
+
+            _dbContext.sensorReadings.Add(new SensorReading
+            {
+                Device = device.Device,
+                Reading = addSensorReading.Reading,
+                Timestamp = DateTime.UtcNow
+            });
+
             await _dbContext.SaveChangesAsync();
 
-            return CreatedAtAction(
-                nameof(GetDeviceById),
-                new { id = device.Id },
-                device);
+            return Ok(device);
         }
 
-        [HttpPut("{id}")]
+            [HttpPut("{id}")]
         public async Task<IActionResult> UpdateDevice(
             string id,
             [FromBody] UpdateStreamDeviceDTO updateDeviceDto)
@@ -138,26 +153,15 @@ namespace WebApi_ProgPartone.Controllers
             return NoContent();
         }
 
-        [HttpPost("reading")]
-        public async Task<IActionResult> SensorReadingAdd(
-            [FromBody] AddSensorReadingDto addSensorReading)
+     
+[HttpGet("readings")]
+public async Task<IActionResult> GetReadings()
         {
-            if (!ModelState.IsValid)
-            {
-                return ValidationProblem(ModelState);
-            }
+            var readings = await _dbContext.sensorReadings
+                .OrderByDescending(r => r.Timestamp)
+                .ToListAsync();
 
-            var reading = new SensorReading
-            {
-                Device = addSensorReading.Device,
-                Reading = addSensorReading.Reading,
-                Timestamp = DateTime.UtcNow
-            };
-
-            _dbContext.sensorReadings.Add(reading);
-            await _dbContext.SaveChangesAsync();
-
-            return Ok(reading);
-        }
+            return Ok(readings);
+     }
     }
 }

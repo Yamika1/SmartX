@@ -1,4 +1,4 @@
-﻿@model List<InteractiveDashboard.Models.StreamDevice>
+﻿@model InteractiveDashboard.Models.RealTimeCommandsViewModel
 
 @{
     ViewData["Title"] = "Dashboard";
@@ -17,6 +17,13 @@
         </div>
     }
 
+    @if (TempData["ImportMessage"] != null)
+    {
+        <div class="alert alert-info">
+            @TempData["ImportMessage"]
+        </div>
+    }
+
     <form asp-controller="RealTimeCommands"
           asp-action="Index"
           method="get"
@@ -27,7 +34,7 @@
                    name="searchstring"
                    value="@ViewBag.SearchString"
                    class="form-control"
-                   placeholder="Search devices by name..." />
+                   placeholder="Search devices or readings..." />
 
             <button type="submit" class="btn btn-primary">
                 Search
@@ -39,12 +46,7 @@
                 Clear
             </a>
         </div>
-
     </form>
-
-    <div asp-validation-summary="All"
-         class="text-danger mb-3">
-    </div>
 
     <div class="main-cards">
 
@@ -67,36 +69,46 @@
     </div>
 
     <div class="dashboard-charts">
-
         <div class="dashboard-chart-card">
             <h2>Sensor Categories</h2>
             <div id="bar-chart"></div>
         </div>
-
     </div>
+
+    <!-- TABLE 1: REGISTERED DEVICES -->
 
     <div class="sensor-table-card">
 
         <div class="table-header">
-
             <div>
-                <h2>Sensor Devices</h2>
-                <p>Manage your sensor device records</p>
+                <h2>Registered Sensor Devices</h2>
+                <p>Devices imported from Part 1 or registered in Part 2.</p>
             </div>
 
-            <a asp-controller="RealTimeCommands"
-               asp-action="Create"
-               class="add-table-btn">
+            <div class="d-flex flex-wrap gap-2">
 
-                <span class="material-icons-outlined">add</span>
-                Add Sensor Device
+                <form asp-controller="RealTimeCommands"
+                      asp-action="ImportPart1Registrations"
+                      method="post">
 
-            </a>
+                    @Html.AntiForgeryToken()
 
+                    <button type="submit" class="btn btn-success">
+                        Import Part 1 Registrations
+                    </button>
+                </form>
+
+                <a asp-controller="RealTimeCommands"
+                   asp-action="Create"
+                   class="add-table-btn">
+
+                    <span class="material-icons-outlined">add</span>
+                    Add Sensor Device
+                </a>
+            </div>
         </div>
 
         <div class="table-responsive">
-
             <table class="sensor-table">
 
                 <thead>
@@ -105,15 +117,16 @@
                         <th>Name</th>
                         <th>Zone</th>
                         <th>Category</th>
+                        <th>Device</th>
+                        <th>Reading</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
 
                 <tbody>
-
-                    @if (Model != null && Model.Any())
+                    @if (Model.Devices.Any())
                     {
-                        foreach (var item in Model)
+                        foreach (var item in Model.Devices)
                         {
                             <tr>
                                 <td>@item.StreamDeviceId</td>
@@ -126,6 +139,8 @@
                                     </span>
                                 </td>
 
+                                <td>@item.Device</td>
+                                <td>@item.Reading</td>
 
                                 <td>
                                     <a asp-controller="RealTimeCommands"
@@ -142,86 +157,70 @@
                     {
                         <tr>
                             <td colspan="7" class="empty-table">
-                                No matching devices found.
+                                No registered devices found.
                             </td>
                         </tr>
                     }
-
                 </tbody>
 
             </table>
-
         </div>
-       
-        
-        <div class="sensor-table-card">
+    </div>
 
-            <div class="table-header">
+    <!-- TABLE 2: DEVICE READINGS -->
 
-                <div>
-                    <h2>Stream Devices</h2>
-                    <p>Sending Device Data to API</p>
-                </div>
+    <div class="sensor-table-card">
 
-                <a asp-controller="RealTimeCommands"
-                   asp-action="CreateData"
-                   class="add-table-btn">
-
-                    <span class="material-icons-outlined">add</span>
-                    Add Device Data
-
-                </a>
-
+        <div class="table-header">
+            <div>
+                <h2>Device Data and Readings</h2>
+                <p>Sensor readings saved through the API.</p>
             </div>
 
-            <div class="table-responsive">
+            <a asp-controller="RealTimeCommands"
+               asp-action="CreateData"
+               class="add-table-btn">
 
-                <table class="sensor-table">
+                <span class="material-icons-outlined">add</span>
+                Add Device Data
+            </a>
+        </div>
 
-                    <thead>
-                        <tr>
-                            <th>Device</th>
-                            <th>Reading</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
+        <div class="table-responsive">
+            <table class="sensor-table">
 
-                    <tbody>
+                <thead>
+                    <tr>
+                        <th>Device</th>
+                        <th>Reading</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
 
-                        @if (Model != null && Model.Any())
-                        {
-                            foreach (var item in Model)
-                            {
-                                <tr>
-                                    <td>@item.Device</td>
-                                    <td>@item.Reading</td>
-
-                                    <td>
-                                        <a asp-controller="RealTimeCommands"
-                                           asp-action="DetailsData"
-                                           asp-route-id="@item.Id"
-                                           class="action-btn details-btn">
-                                            Details
-                                        </a>
-                                    </td>
-                                </tr>
-                            }
-                        }
-                        else
+                <tbody>
+                    @if (Model.Readings.Any())
+                    {
+                        foreach (var reading in Model.Readings)
                         {
                             <tr>
-                                <td colspan="7" class="empty-table">
-                                    No matching devices found.
-                                </td>
+                                <td>@reading.Device</td>
+                                <td>@reading.Reading</td>
+                                <td>@reading.Timestamp</td>
                             </tr>
                         }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="empty-table">
+                                No sensor readings found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
 
-                    </tbody>
-
-                </table>
-
-            </div>
-
+            </table>
+        </div>
     </div>
 
 </div>
