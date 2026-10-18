@@ -1,0 +1,127 @@
+﻿@model InteractiveDashboard.Models.ProcessingDashboardViewModel
+
+@{
+    ViewData["Title"] = "Real-Time Processing";
+}
+
+<h1>Smart-X Real-Time Processing</h1>
+
+<p>
+    <a asp-controller="RealTimeCommands" asp-action="Index">
+        Back to Devices and Sensor Readings
+    </a>
+</p>
+
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-success" role="status">
+        @Model.Message
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">
+        @Model.ErrorMessage
+    </div>
+}
+
+<hr />
+
+<section class="mb-4">
+    <h2>1. Live Processing Data</h2>
+    <p>Devices appear here after their telemetry has been processed.</p>
+
+    <form asp-action="ProcessNext" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-primary">
+            Process Next Telemetry
+        </button>
+    </form>
+
+    <pre class="border rounded p-3 mt-3"><code>@Model.LiveDevicesJson</code></pre>
+</section>
+
+<hr />
+
+<section class="mb-4">
+    <h2>2. Sensor History</h2>
+    <pre class="border rounded p-3"><code>@Model.HistoryJson</code></pre>
+</section>
+
+<hr />
+
+<section class="mb-4">
+    <h2>3. Priority Alerts</h2>
+
+    <p>Critical alerts are processed before lower-priority alerts.</p>
+
+    <form asp-action="ProcessAlert" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-warning">
+            Process Next Priority Alert
+        </button>
+    </form>
+
+    <pre class="border rounded p-3 mt-3"><code>@Model.PriorityAlertsJson</code></pre>
+</section>
+
+<hr />
+
+<section class="mb-4">
+    <h2>4. Manual Commands and Undo</h2>
+
+    <form asp-action="RecordCommand" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label for="DeviceId" class="form-label">Device ID</label>
+            <input id="DeviceId" name="DeviceId"
+                   class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="Command" class="form-label">Command</label>
+            <input id="Command" name="Command"
+                   class="form-control" required
+                   placeholder="For example: TurnOff" />
+        </div>
+
+        <div class="mb-3">
+            <label for="PreviousValue" class="form-label">
+                Previous Value
+            </label>
+            <input id="PreviousValue" name="PreviousValue"
+                   class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label for="NewValue" class="form-label">New Value</label>
+            <input id="NewValue" name="NewValue"
+                   class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Record Command
+        </button>
+    </form>
+
+    <h3 class="mt-4">Command History</h3>
+    <pre class="border rounded p-3"><code>@Model.CommandHistoryJson</code></pre>
+
+    <form asp-action="Undo" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-danger">
+            Undo Last Recorded Command
+        </button>
+    </form>
+
+    <p class="text-muted mt-2">
+        Undo removes the most recent command from the stack.
+        It does not send a reverse command to a physical device.
+    </p>
+</section>
+
+<hr />
+

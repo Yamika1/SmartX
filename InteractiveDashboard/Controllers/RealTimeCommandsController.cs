@@ -136,9 +136,6 @@ namespace InteractiveDashboard.Controllers
             return View(model);
         }
 
-
-        // Loads the registered devices so the Add Device Data page can show
-        // them in a dropdown (the API only accepts a registered Device value).
         private async Task LoadDeviceOptionsAsync()
         {
             var client = _httpClientFactory.CreateClient("Api");
@@ -231,7 +228,7 @@ namespace InteractiveDashboard.Controllers
         {
             var client = _httpClientFactory.CreateClient("Api");
 
-            // Step 1: Retrieve sensor registrations from Part 1.
+          
             var sourceResponse = await client.GetAsync(
                 "api/SensorPayloads");
 
@@ -252,7 +249,7 @@ namespace InteractiveDashboard.Controllers
                 .ReadFromJsonAsync<List<SensorRegistration>>(_jsonOptions)
                 ?? new List<SensorRegistration>();
 
-            // Step 2: Retrieve devices that already exist in Part 2.
+          
             var existingResponse = await client.GetAsync(
                 "api/RealTimeCommand");
 
@@ -283,7 +280,7 @@ namespace InteractiveDashboard.Controllers
             var skipped = 0;
             var failed = 0;
 
-            // Step 3: Convert each Part 1 sensor into a Part 2 device.
+           
             foreach (var sensor in sourceDevices)
             {
                 var deviceId = sensor.DeviceID.ToString();
@@ -304,7 +301,7 @@ namespace InteractiveDashboard.Controllers
                     Reading = (int)Math.Round(sensor.SensorValue)
                 };
 
-                // Step 4: Save the new device through the same API.
+  
                 var importResponse = await client.PostAsJsonAsync(
                     "api/RealTimeCommand",
                     device);
@@ -323,6 +320,49 @@ namespace InteractiveDashboard.Controllers
             TempData["ImportMessage"] =
                 $"Import finished. Imported: {imported}; " +
                 $"skipped: {skipped}; failed: {failed}.";
+
+            return RedirectToAction(nameof(Index));
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleSensor(
+     string id,
+     bool isOn)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+            {
+                TempData["ErrorMessage"] = "Invalid sensor ID.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
+            {
+                var client = _httpClientFactory.CreateClient("Api");
+
+                var response = await client.PutAsJsonAsync(
+                    $"api/RealTimeCommand/{Uri.EscapeDataString(id)}/status",
+                    new SensorStatusDto { IsOn = isOn });
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    var error = await response.Content.ReadAsStringAsync();
+
+                    TempData["ErrorMessage"] =
+                        $"Could not update sensor status. " +
+                        $"API returned {(int)response.StatusCode}: {error}";
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                TempData["SuccessMessage"] = isOn
+                    ? "Sensor turned ON successfully."
+                    : "Sensor turned OFF successfully.";
+            }
+            catch (HttpRequestException)
+            {
+                TempData["ErrorMessage"] =
+                    "Could not connect to the API. Check that it is running.";
+            }
 
             return RedirectToAction(nameof(Index));
         }

@@ -27,5 +27,7 @@ namespace WebApi_ProgPartone.Models.Entities
 
         [Required]
         public int Reading { get; set; }
+
+        public bool IsOn { get; set; } = true;
     }
 }

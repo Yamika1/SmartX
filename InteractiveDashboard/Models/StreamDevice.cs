@@ -24,5 +24,7 @@ namespace InteractiveDashboard.Models
 
         [Required]
         public int Reading { get; set; }
+
+        public bool IsOn { get; set; } = false;
     }
 }

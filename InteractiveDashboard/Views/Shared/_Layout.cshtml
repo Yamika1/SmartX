@@ -1,5 +1,4 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -32,6 +31,7 @@
           href="~/css/style.css"
           asp-append-version="true" />
 </head>
+
 <body>
     <input type="checkbox" id="nav-toggle" />
 
@@ -46,6 +46,12 @@
 
         <ul>
             <li>
+                <a asp-controller="Home" asp-action="Index">
+                    Home
+                </a>
+            </li>
+
+            <li>
                 <a asp-controller="SensorPayloads" asp-action="Index">
                     Sensor Payload
                 </a>
@@ -54,6 +60,12 @@
             <li>
                 <a asp-controller="RealTimeCommands" asp-action="Index">
                     Real-Time Command Stream and History
+                </a>
+            </li>
+
+            <li>
+                <a asp-controller="Processing" asp-action="Index">
+                    Real-Time Processing Dashboard
                 </a>
             </li>
 

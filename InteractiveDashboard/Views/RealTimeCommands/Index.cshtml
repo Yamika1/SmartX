@@ -16,6 +16,12 @@
             @TempData["SuccessMessage"]
         </div>
     }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
 
     @if (TempData["ImportMessage"] != null)
     {
@@ -110,7 +116,6 @@
 
         <div class="table-responsive">
             <table class="sensor-table">
-
                 <thead>
                     <tr>
                         <th>Device ID</th>
@@ -119,6 +124,7 @@
                         <th>Category</th>
                         <th>Device</th>
                         <th>Reading</th>
+                        <th>Sensor Status</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -143,6 +149,23 @@
                                 <td>@item.Reading</td>
 
                                 <td>
+                                    <form asp-controller="RealTimeCommands"
+                                          asp-action="ToggleSensor"
+                                          method="post"
+                                          class="sensor-toggle-form">
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="isOn" value="@(!item.IsOn)" />
+
+                                        <button type="submit"
+                                                class="sensor-toggle @(item.IsOn ? "sensor-on" : "sensor-off")">
+                                            @(item.IsOn ? "ON" : "OFF")
+                                        </button>
+                                    </form>
+                                </td>
+
+                                <td>
                                     <a asp-controller="RealTimeCommands"
                                        asp-action="Details"
                                        asp-route-id="@item.Id"
@@ -156,16 +179,15 @@
                     else
                     {
                         <tr>
-                            <td colspan="7" class="empty-table">
+                            <td colspan="8" class="empty-table">
                                 No registered devices found.
                             </td>
                         </tr>
                     }
                 </tbody>
-
             </table>
         </div>
-    </div>
+        
 
     <!-- TABLE 2: DEVICE READINGS -->
 

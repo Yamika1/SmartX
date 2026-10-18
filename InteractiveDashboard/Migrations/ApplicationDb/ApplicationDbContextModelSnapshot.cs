@@ -100,9 +100,12 @@ namespace InteractiveDashboard.Migrations.ApplicationDb
                     b.Property<int>("Reading")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
-                    b.ToTable("sensorReadings");
+                    b.ToTable("SensorReading");
                 });
 
             modelBuilder.Entity("InteractiveDashboard.Models.StreamDevice", b =>
@@ -114,10 +117,17 @@ namespace InteractiveDashboard.Migrations.ApplicationDb
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Device")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Reading")
+                        .HasColumnType("int");
 
                     b.Property<string>("StreamDeviceId")
                         .IsRequired()
