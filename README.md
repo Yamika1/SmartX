@@ -9,6 +9,8 @@ In this assignment I aimed to connect the Part 2 dashboard to ASP.NET Web API by
 sensors readings. Queue telemetry for processing via the API, generate priority alerts based on threshold
 conditions, and record manual commands with support for command-history undo.
 
-The dashboard and APU demonstrate the processing workflow using a database and in-memory processing 
-structures.
+Part 2, lets you import sensors from the table in part one, of all the entries that are created there. To test the priority alerts, you first add an entry to the sensor's tables, 
+then add it to the device data table but selecting the sensor you created or imported from part one, and then it will be displayed in the processing controller.
+
+The dashboard and APU demonstrate the processing workflow using a database and in-memory processing structures.
 
