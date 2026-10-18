@@ -228,7 +228,7 @@ namespace InteractiveDashboard.Controllers
         {
             var client = _httpClientFactory.CreateClient("Api");
 
-          
+
             var sourceResponse = await client.GetAsync(
                 "api/SensorPayloads");
 
@@ -249,7 +249,7 @@ namespace InteractiveDashboard.Controllers
                 .ReadFromJsonAsync<List<SensorRegistration>>(_jsonOptions)
                 ?? new List<SensorRegistration>();
 
-          
+
             var existingResponse = await client.GetAsync(
                 "api/RealTimeCommand");
 
@@ -280,7 +280,7 @@ namespace InteractiveDashboard.Controllers
             var skipped = 0;
             var failed = 0;
 
-           
+
             foreach (var sensor in sourceDevices)
             {
                 var deviceId = sensor.DeviceID.ToString();
@@ -301,7 +301,7 @@ namespace InteractiveDashboard.Controllers
                     Reading = (int)Math.Round(sensor.SensorValue)
                 };
 
-  
+
                 var importResponse = await client.PostAsJsonAsync(
                     "api/RealTimeCommand",
                     device);
@@ -326,11 +326,19 @@ namespace InteractiveDashboard.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleSensor(
-     string id,
-     bool isOn)
+            string id,
+            bool isOn)
         {
+            bool isAjax =
+                Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
             if (string.IsNullOrWhiteSpace(id))
             {
+                if (isAjax)
+                {
+                    return BadRequest(new { success = false, message = "Invalid sensor ID." });
+                }
+
                 TempData["ErrorMessage"] = "Invalid sensor ID.";
                 return RedirectToAction(nameof(Index));
             }
@@ -346,22 +354,41 @@ namespace InteractiveDashboard.Controllers
                 if (!response.IsSuccessStatusCode)
                 {
                     var error = await response.Content.ReadAsStringAsync();
-
-                    TempData["ErrorMessage"] =
+                    var message =
                         $"Could not update sensor status. " +
                         $"API returned {(int)response.StatusCode}: {error}";
 
+                    if (isAjax)
+                    {
+                        return StatusCode(502, new { success = false, message });
+                    }
+
+                    TempData["ErrorMessage"] = message;
                     return RedirectToAction(nameof(Index));
                 }
 
-                TempData["SuccessMessage"] = isOn
+                var successMessage = isOn
                     ? "Sensor turned ON successfully."
                     : "Sensor turned OFF successfully.";
+
+                if (isAjax)
+                {
+                    return Json(new { success = true, isOn, message = successMessage });
+                }
+
+                TempData["SuccessMessage"] = successMessage;
             }
             catch (HttpRequestException)
             {
-                TempData["ErrorMessage"] =
+                var message =
                     "Could not connect to the API. Check that it is running.";
+
+                if (isAjax)
+                {
+                    return StatusCode(503, new { success = false, message });
+                }
+
+                TempData["ErrorMessage"] = message;
             }
 
             return RedirectToAction(nameof(Index));
